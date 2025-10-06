@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Práctica POO</title>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🎓 Prácticas de POO</h1>
+        <p>Joaquin Lu y Manuel Guillen - 06/10/2025</p>
+      </div>
+
+      <!-- PROBLEMA #1: FIGURAS GEOMÉTRICAS -->
+      <div class="section">
+        <h2 class="section-title">Problema #1: Figuras Geométricas</h2>
+
+        <div class="controls">
+          <div class="control-group">
+            <label>Tipo de Figura:</label>
+            <select id="figuraSelect" onchange="cambiarFigura()">
+              <option value="rectangulo">Rectángulo</option>
+              <option value="triangulo">Triángulo</option>
+              <option value="circulo">Círculo</option>
+            </select>
+          </div>
+
+          <div id="parametros"></div>
+
+          <div class="control-group">
+            <label>Color:</label>
+            <input
+              type="text"
+              id="color"
+              value="Azul"
+              placeholder="Ingrese un color"
+            />
+          </div>
+        </div>
+
+        <button onclick="calcularFigura()">Calcular</button>
+
+        <div id="resultadosFiguras" class="results"></div>
+      </div>
+
+      <!-- PROBLEMA #2: SISTEMA DE SALUDOS -->
+      <div class="section">
+        <h2 class="section-title">Problema #2: Sistema de Saludos</h2>
+
+        <div class="language-selector">
+          <button class="lang-btn active" onclick="cambiarIdioma('espanol')">
+            🇪🇸 Español
+          </button>
+          <button class="lang-btn" onclick="cambiarIdioma('ingles')">
+            🇺🇸 English
+          </button>
+        </div>
+
+        <div id="saludoCard" class="greeting-card"></div>
+      </div>
+    </div>
+
+    <script>
+      // ========== PROBLEMA #1: FIGURAS GEOMÉTRICAS ==========
+
+      class Figura {
+        constructor(nombre, color) {
+          this.nombre = nombre;
+          this.color = color;
+        }
+
+        calcularArea() {
+          return 0;
+        }
+        calcularPerimetro() {
+          return 0;
+        }
+      }
+
+      class Rectangulo extends Figura {
+        constructor(base, altura, color) {
+          super("Rectángulo", color);
+          this.base = base;
+          this.altura = altura;
+        }
+
+        calcularArea() {
+          return this.base * this.altura;
+        }
+
+        calcularPerimetro() {
+          return 2 * (this.base + this.altura);
+        }
+      }
+
+      class Triangulo extends Figura {
+        constructor(lado1, lado2, lado3, color) {
+          super("Triángulo", color);
+          this.lado1 = lado1;
+          this.lado2 = lado2;
+          this.lado3 = lado3;
+        }
+
+        calcularArea() {
+          const s = this.calcularPerimetro() / 2;
+          return Math.sqrt(
+            s * (s - this.lado1) * (s - this.lado2) * (s - this.lado3)
+          );
+        }
+
+        calcularPerimetro() {
+          return this.lado1 + this.lado2 + this.lado3;
+        }
+      }
+
+      class Circulo extends Figura {
+        constructor(radio, color) {
+          super("Círculo", color);
+          this.radio = radio;
+        }
+
+        calcularArea() {
+          return Math.PI * this.radio * this.radio;
+        }
+
+        calcularPerimetro() {
+          return 2 * Math.PI * this.radio;
+        }
+      }
+
+      function cambiarFigura() {
+        const tipo = document.getElementById("figuraSelect").value;
+        const parametros = document.getElementById("parametros");
+
+        let html = "";
+
+        if (tipo === "rectangulo") {
+          html = `
+                    <div class="control-group">
+                        <label>Base:</label>
+                        <input type="number" id="param1" value="5" min="0" step="0.1">
+                    </div>
+                    <div class="control-group">
+                        <label>Altura:</label>
+                        <input type="number" id="param2" value="3" min="0" step="0.1">
+                    </div>
+                `;
+        } else if (tipo === "triangulo") {
+          html = `
+                    <div class="control-group">
+                        <label>Lado 1:</label>
+                        <input type="number" id="param1" value="3" min="0" step="0.1">
+                    </div>
+                    <div class="control-group">
+                        <label>Lado 2:</label>
+                        <input type="number" id="param2" value="4" min="0" step="0.1">
+                    </div>
+                    <div class="control-group">
+                        <label>Lado 3:</label>
+                        <input type="number" id="param3" value="5" min="0" step="0.1">
+                    </div>
+                `;
+        } else if (tipo === "circulo") {
+          html = `
+                    <div class="control-group">
+                        <label>Radio:</label>
+                        <input type="number" id="param1" value="4" min="0" step="0.1">
+                    </div>
+                `;
+        }
+
+        parametros.innerHTML = html;
+      }
+
+      function calcularFigura() {
+        const tipo = document.getElementById("figuraSelect").value;
+        const color = document.getElementById("color").value || "Sin color";
+        let figura;
+
+        if (tipo === "rectangulo") {
+          const base = parseFloat(document.getElementById("param1").value);
+          const altura = parseFloat(document.getElementById("param2").value);
+          figura = new Rectangulo(base, altura, color);
+        } else if (tipo === "triangulo") {
+          const lado1 = parseFloat(document.getElementById("param1").value);
+          const lado2 = parseFloat(document.getElementById("param2").value);
+          const lado3 = parseFloat(document.getElementById("param3").value);
+          figura = new Triangulo(lado1, lado2, lado3, color);
+        } else if (tipo === "circulo") {
+          const radio = parseFloat(document.getElementById("param1").value);
+          figura = new Circulo(radio, color);
+        }
+
+        mostrarResultados(figura);
+      }
+
+      function mostrarResultados(figura) {
+        const resultados = document.getElementById("resultadosFiguras");
+
+        resultados.innerHTML = `
+                <div class="card">
+                    <h3>${figura.nombre}</h3>
+                    <div class="card-info">
+                        <div class="info-row">
+                            <span class="info-label">Color:</span>
+                            <span class="info-value">${figura.color}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Área:</span>
+                            <span class="info-value">${figura
+                              .calcularArea()
+                              .toFixed(2)} unidades²</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Perímetro:</span>
+                            <span class="info-value">${figura
+                              .calcularPerimetro()
+                              .toFixed(2)} unidades</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+      }
+
+      // ========== PROBLEMA #2: SISTEMA DE SALUDOS ==========
+
+      class Idioma {
+        constructor(nombre) {
+          this.nombreIdioma = nombre;
+        }
+
+        saludar() {
+          return "";
+        }
+        despedir() {
+          return "";
+        }
+      }
+
+      class Espanol extends Idioma {
+        constructor() {
+          super("Español");
+        }
+
+        saludar() {
+          return "¡Hola! ¿Cómo estás?";
+        }
+
+        despedir() {
+          return "¡Adiós! Que tengas un buen día.";
+        }
+      }
+
+      class Ingles extends Idioma {
+        constructor() {
+          super("English");
+        }
+
+        saludar() {
+          return "Hello! How are you?";
+        }
+
+        despedir() {
+          return "Goodbye! Have a nice day.";
+        }
+      }
+
+      let idiomaActual = new Espanol();
+
+      function cambiarIdioma(tipo) {
+        const buttons = document.querySelectorAll(".lang-btn");
+        buttons.forEach((btn) => btn.classList.remove("active"));
+        event.target.classList.add("active");
+
+        if (tipo === "espanol") {
+          idiomaActual = new Espanol();
+        } else {
+          idiomaActual = new Ingles();
+        }
+
+        mostrarSaludo();
+      }
+
+      function mostrarSaludo() {
+        const card = document.getElementById("saludoCard");
+        card.innerHTML = `
+                <div><strong>${idiomaActual.saludar()}</strong></div>
+                <div style="margin-top: 20px; opacity: 0.9;">${idiomaActual.despedir()}</div>
+                <div style="margin-top: 30px; font-size: 0.9em; opacity: 0.8;">Idioma: ${
+                  idiomaActual.nombreIdioma
+                }</div>
+            `;
+      }
+
+      // Inicializar
+      cambiarFigura();
+      mostrarSaludo();
+    </script>
+  </body>
+</html>
